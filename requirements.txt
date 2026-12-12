@@ -1,0 +1,5 @@
+bleak>=0.21
+unicorn>=2.0
+pyelftools>=0.29
+garminconnect==0.3.20
+curl-cffi>=0.7

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体脂秤 → Garmin</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --line:#e3e6ea; --ink:#1c1f23; --muted:#6b7280;
+    --ok:#137a3f; --warn:#a15c00; --bad:#b3261e; --accent:#1a73e8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px}
+  h1{font-size:19px;margin:0 0 14px;font-weight:600}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;
+        padding:6px 12px;display:flex;align-items:center;gap:8px;font-size:13px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#bbb}
+  .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .k{color:var(--muted);font-size:12px;margin-bottom:4px}
+  .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .v small{font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
+  .hero{display:flex;gap:26px;align-items:baseline;flex-wrap:wrap;margin:18px 0 8px}
+  .hero .big{font-size:44px;font-weight:650;font-variant-numeric:tabular-nums}
+  section{margin-top:22px}
+  .h{font-size:13px;color:var(--muted);margin:0 0 8px;letter-spacing:.02em}
+  table{width:100%;border-collapse:collapse;background:var(--card);
+        border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);
+        font-variant-numeric:tabular-nums;white-space:nowrap}
+  th{font-size:12px;color:var(--muted);font-weight:500;background:#fafbfc}
+  tr:last-child td{border-bottom:none}
+  tr.err td{background:#fff6f5}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px}
+  .tag.ok{background:#e7f5ec;color:var(--ok)}
+  .tag.no{background:#fdf1e5;color:var(--warn)}
+  .tag.err{background:#fdecea;color:var(--bad)}
+  button{font:inherit;padding:7px 14px;border-radius:9px;border:1px solid var(--line);
+         background:#fff;cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=number],input[type=text]{width:92px;padding:6px 8px;border:1px solid var(--line);
+        border-radius:8px;font:inherit}
+  .empty{color:var(--muted);padding:18px;text-align:center}
+  .foot{margin-top:18px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>体脂秤 → Garmin</h1>
+
+  <div class="bar">
+    <div class="pill"><span id="bleDot" class="dot"></span><span id="bleTxt">初始化…</span></div>
+    <div class="pill"><span id="gmDot" class="dot"></span><span id="gmTxt">Garmin 状态未知</span></div>
+    <div class="pill"><span class="dot warn"></span><span id="pendTxt">待同步 0 条</span></div>
+    <div class="pill">档案 <span id="profTxt">—</span></div>
+  </div>
+
+  <div class="hero">
+    <div><div class="k">最新体重</div><div class="big"><span id="w">—</span><small>kg</small></div></div>
+    <div><div class="k">体脂率</div><div class="big"><span id="fat">—</span><small>%</small></div></div>
+    <div><div class="k">时间</div><div class="v" style="font-size:16px" id="when">—</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="k">骨骼肌量</div><div class="v"><span id="skm">—</span><small>kg</small></div></div>
+    <div class="card"><div class="k">肌肉量</div><div class="v"><span id="mus">—</span><small>kg</small></div></div>
+    <div class="card"><div class="k">去脂体重</div><div class="v"><span id="ffm">—</span><small>kg</small></div></div>
+    <div class="card"><div class="k">体脂量</div><div class="v"><span id="fatkg">—</span><small>kg</small></div></div>
+    <div class="card"><div class="k">水分率</div><div class="v"><span id="water">—</span><small>%</small></div></div>
+    <div class="card"><div class="k">蛋白质率</div><div class="v"><span id="prot">—</span><small>%</small></div></div>
+    <div class="card"><div class="k">BMI</div><div class="v" id="bmi">—</div></div>
+    <div class="card"><div class="k">基础代谢</div><div class="v"><span id="bmr">—</span><small>kcal</small></div></div>
+    <div class="card"><div class="k">内脏脂肪</div><div class="v" id="vfa">—</div></div>
+    <div class="card"><div class="k">阻抗 50k/100k</div><div class="v" style="font-size:16px"><span id="z">—</span></div></div>
+  </div>
+
+  <section>
+    <div class="row">
+      <button class="primary" id="btnSync">立即同步到 Garmin</button>
+      <button id="btnExport">导出 CSV</button>
+      <label class="row" style="gap:6px">
+        <input type="checkbox" id="autoSync"> 称完自动同步
+      </label>
+      <span class="foot" id="msg"></span>
+    </div>
+  </section>
+
+  <section>
+    <p class="h">最近称重（新→旧，最多 50 条）</p>
+    <table>
+      <thead><tr>
+        <th>时间</th><th>体重</th><th>体脂</th><th>骨骼肌</th><th>水分</th>
+        <th>BMI</th><th>阻抗</th><th>Garmin</th><th></th>
+      </tr></thead>
+      <tbody id="tbody"><tr><td colspan="9" class="empty">还没有数据，上秤一次即可</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <p class="h">档案（影响全部体成分的计算）</p>
+    <div class="row">
+      身高 <input type="number" id="iH" min="90" max="250"> cm
+      年龄 <input type="number" id="iA" min="6" max="99">
+      性别 <select id="iS" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px">
+        <option value="1">男</option><option value="0">女</option>
+      </select>
+      <button id="btnSave">保存</button>
+    </div>
+  </section>
+
+  <section>
+    <p class="h">补录一条（服务没开时称的，从 Keep App 看到后在这里补）</p>
+    <div class="card">
+      <div class="row">
+        时间 <input type="datetime-local" id="mTime" style="width:210px;padding:6px 8px;border:1px solid var(--line);border-radius:8px">
+        体重 <input type="number" id="mW" step="0.1" style="width:110px" placeholder="kg">
+        <input type="text" id="mP" style="width:230px" placeholder="载荷 hex（可留空，只记体重）">
+        <button id="btnManual">补录</button>
+      </div>
+      <div class="foot">留空载荷 = 只有体重，不生成体成分（不会编数）；想补体成分就把当次 6 字节粘进来。</div>
+      <div class="foot" id="manualMsg"></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="h">Garmin 账号（令牌过期或换账号时，直接在这里重新登录）</p>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        邮箱 <input type="text" id="gEmail" style="width:250px"
+                  placeholder="Garmin 邮箱" autocomplete="username">
+        密码 <input type="password" id="gPass" style="width:260px"
+                  placeholder="密码，不保存" autocomplete="current-password">
+        <button class="primary" id="btnLogin">登录 / 更新令牌</button>
+      </div>
+      <div class="row" id="mfaRow" style="display:none;margin-bottom:10px">
+        验证码 <input type="text" id="gCode" style="width:130px" placeholder="邮件/短信验证码">
+        <button id="btnMfa">提交验证码</button>
+      </div>
+      <div class="foot" id="tokInfo">令牌：—</div>
+      <div class="foot" id="loginMsg"></div>
+    </div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const put = (id, v) => { $(id).textContent = (v === null || v === undefined || v === '') ? '—' : v; };
+
+function pill(dotId, txtId, cls, text){
+  const d = $(dotId); d.className = 'dot ' + cls; $(txtId).textContent = text;
+}
+
+async function poll(){
+  try{
+    const r = await fetch('/api/state', {cache:'no-store'});
+    const s = await r.json();
+    render(s);
+  }catch(e){
+    pill('bleDot','bleTxt','bad','后端未连接');
+  }
+}
+
+function render(s){
+  // 状态灯
+  const bleMap = {connected:['ok','秤已连接'], scanning:['warn','等待上秤'], error:['bad','蓝牙异常'], starting:['warn','启动中']};
+  const [bc, bt] = bleMap[s.ble] || ['warn', s.ble];
+  pill('bleDot','bleTxt', bc, bt + (s.ble_detail ? '：' + s.ble_detail : ''));
+
+  const gmMap = {ok:['ok','Garmin 正常'], error:['bad','Garmin 出错'], disabled:['warn','未配令牌'], unknown:['warn','Garmin 未同步过']};
+  const [gc, gt] = gmMap[s.garmin] || ['warn', s.garmin];
+  pill('gmDot','gmTxt', gc, gt + (s.garmin_detail && s.garmin==='error' ? '：' + s.garmin_detail.slice(0,60) : ''));
+
+  $('pendTxt').textContent = `待同步 ${s.pending} 条`;
+  $('profTxt').textContent = `${s.settings.height_cm}cm / ${s.settings.age}岁 / ${s.settings.sex ? '男' : '女'}`;
+
+  const rows = s.rows || [];
+  const last = rows.find(r => !r.error) || rows[0];
+  if (last){
+    put('w', last.weight_kg); put('fat', last.fat_pct); put('when', (last.time||'').slice(5));
+    put('skm', last.skeletal_muscle_kg); put('mus', last.muscle_kg); put('ffm', last.ffm_kg);
+    put('fatkg', last.fat_kg); put('water', last.water_pct); put('prot', last.protein_pct);
+    put('bmi', last.bmi); put('bmr', last.bmr); put('vfa', last.visceral_fat);
+    put('z', (last.z50_ohm||'—') + ' / ' + (last.z100_ohm||'—'));
+  }
+
+  const tb = $('tbody');
+  if (!rows.length){
+    tb.innerHTML = '<tr><td colspan="9" class="empty">还没有数据，上秤一次即可</td></tr>';
+  } else {
+    tb.innerHTML = rows.map(r => {
+      const bad = !!r.error;
+      const sync = bad ? '<span class="tag err">'+r.error.slice(0,24)+'</span>'
+        : (r.synced === '1' ? '<span class="tag ok">已同步</span>'
+                            : '<span class="tag no">未同步</span>');
+      return `<tr class="${bad?'err':''}">
+        <td>${(r.time||'').slice(5)}</td>
+        <td>${r.weight_kg ?? ''}</td>
+        <td>${r.fat_pct ?? ''}</td>
+        <td>${r.skeletal_muscle_kg ?? ''}</td>
+        <td>${r.water_pct ?? ''}</td>
+        <td>${r.bmi ?? ''}</td>
+        <td>${r.z50_ohm ? r.z50_ohm+'/'+r.z100_ohm : ''}</td>
+        <td>${sync}</td>
+        <td><button data-t="${r.time}" class="del">删</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  if (document.activeElement !== $('iH')) $('iH').value = s.settings.height_cm;
+  if (document.activeElement !== $('iA')) $('iA').value = s.settings.age;
+  $('iS').value = String(s.settings.sex);
+  $('autoSync').checked = !!s.settings.auto_sync;
+  const t = s.token || {};
+  $('tokInfo').textContent = t.exists
+    ? `令牌：${t.path}（${t.size} 字节，更新于 ${t.mtime}）`
+    : `令牌：尚未生成（目录 ${t.dir || '未设置'}）`;
+  $('foot').textContent = `服务启动于 ${s.started}　·　数据文件 bodycomp_log.csv`;
+}
+
+async function post(url, body){
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'},
+                              body: JSON.stringify(body||{})});
+  return r.json();
+}
+
+$('btnSync').onclick = async () => {
+  $('btnSync').disabled = true; $('msg').textContent = '同步中…';
+  try{
+    const r = await post('/api/sync');
+    $('msg').textContent = `同步 ${r.synced} 条` + (r.detail ? `（${r.detail}）` : '');
+  }catch(e){ $('msg').textContent = '失败：' + e; }
+  $('btnSync').disabled = false; poll();
+};
+$('btnExport').onclick = () => { location.href = '/api/export'; };
+$('btnManual').onclick = async () => {
+  const w = $('mW').value, t = $('mTime').value, p = $('mP').value.trim();
+  if (!w){ $('manualMsg').textContent = '体重必填'; return; }
+  const time = t ? t.replace('T',' ') : null;
+  $('btnManual').disabled = true; $('manualMsg').textContent = '补录中…';
+  try{
+    const r = await post('/api/manual', {weight_kg: +w, time, payload_hex: p || null});
+    $('manualMsg').textContent = r.row && r.row.error
+      ? ('已记体重，但没有体成分：' + r.row.error)
+      : '✅ 已补录';
+    $('mW').value = ''; $('mP').value = '';
+  }catch(e){ $('manualMsg').textContent = '失败：' + e; }
+  $('btnManual').disabled = false; poll();
+};
+$('btnLogin').onclick = async () => {
+  const email = $('gEmail').value.trim(), pass = $('gPass').value;
+  if (!email || !pass){ $('loginMsg').textContent = '邮箱和密码都要填'; return; }
+  $('btnLogin').disabled = true;
+  $('loginMsg').textContent = '登录中，可能要十几秒…';
+  try{
+    const r = await post('/api/garmin/login', {email, password: pass});
+    if (r.status === 'mfa'){
+      $('mfaRow').style.display = 'flex';
+      $('loginMsg').textContent = '这次登录需要验证码，请填在下面';
+    } else if (r.status === 'ok'){
+      $('gPass').value = ''; $('mfaRow').style.display = 'none';
+      $('loginMsg').textContent = '✅ ' + r.detail;
+    } else {
+      $('loginMsg').textContent = '❌ ' + r.detail;
+    }
+  }catch(e){ $('loginMsg').textContent = '失败：' + e; }
+  $('btnLogin').disabled = false; poll();
+};
+$('btnMfa').onclick = async () => {
+  const code = $('gCode').value.trim();
+  if (!code){ $('loginMsg').textContent = '先把验证码填上'; return; }
+  $('btnMfa').disabled = true; $('loginMsg').textContent = '提交验证码…';
+  try{
+    const r = await post('/api/garmin/mfa', {code});
+    if (r.status === 'ok'){
+      $('mfaRow').style.display = 'none'; $('gCode').value = ''; $('gPass').value = '';
+      $('loginMsg').textContent = '✅ ' + r.detail;
+    } else { $('loginMsg').textContent = '❌ ' + r.detail; }
+  }catch(e){ $('loginMsg').textContent = '失败：' + e; }
+  $('btnMfa').disabled = false; poll();
+};
+$('autoSync').onchange = async () => {
+  await post('/api/profile', {auto_sync: $('autoSync').checked});
+  $('msg').textContent = '已保存自动同步设置'; poll();
+};
+$('btnSave').onclick = async () => {
+  await post('/api/profile', {height_cm:+$('iH').value, age:+$('iA').value, sex:+$('iS').value});
+  $('msg').textContent = '档案已保存'; poll();
+};
+document.addEventListener('click', async e => {
+  if (e.target.classList.contains('del')){
+    if (!confirm('只从清单删除，不动 Garmin 上的记录。继续？')) return;
+    await post('/api/delete', {time: e.target.dataset.t}); poll();
+  }
+});
+
+poll(); setInterval(poll, 2000);
+</script>
+</body>
+</html>
+
