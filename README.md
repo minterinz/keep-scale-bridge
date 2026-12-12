@@ -143,6 +143,19 @@ python server.py
 
 ---
 
+## 同类项目
+
+把体脂秤数据送去 Garmin 这件事，已经有不少现成实现，针对的是别的秤。列出来便于对照，
+**顺序不代表参考关系**：
+
+| 项目 | 覆盖的秤 | 做什么 |
+|---|---|---|
+| [KristianP26/ble-scale-sync](https://github.com/KristianP26/ble-scale-sync) | Renpho / Xiaomi 等 20+ 款 | 通用 BLE 秤桥，同步到 Garmin、Strava、MQTT、InfluxDB、Webhook |
+| [dckiller51/bodymiscale](https://github.com/dckiller51/bodymiscale) | 小米 Mi Scale 2 / S400 | Home Assistant 集成，由体重 + 阻抗算体成分 |
+| [lswiderski/mi-scale-exporter](https://github.com/lswiderski/mi-scale-exporter) | 小米体成分秤 | 手机端导出并上传到 Garmin Connect |
+| [eclat-shubh/Garmin-Body-Comp-Upload](https://github.com/eclat-shubh/Garmin-Body-Comp-Upload) | Renpho / 任意 CSV | 把体重与体脂上传到 Garmin |
+
+本项目与它们的差别只有两点：**秤的型号**（Keep S2 / LeFu 贴牌）和**不依赖 Home Assistant**。
 ## 免责声明
 
 - 只用于**你自己的设备和账号**。不要用它去读别人的数据。
