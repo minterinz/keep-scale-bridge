@@ -150,12 +150,14 @@ python server.py
 
 | 项目 | 覆盖的秤 | 做什么 |
 |---|---|---|
+| [Golden0Voyager/garmin-mcp-lite](https://github.com/Golden0Voyager/garmin-mcp-lite) | 小米体脂秤 | Garmin MCP 服务端，其中 `garmin_sync_weight` 从体脂秤拉数据写进 Garmin。**本项目最初的参照物**：同样的事、不同的秤 |
 | [KristianP26/ble-scale-sync](https://github.com/KristianP26/ble-scale-sync) | Renpho / Xiaomi 等 20+ 款 | 通用 BLE 秤桥，同步到 Garmin、Strava、MQTT、InfluxDB、Webhook |
 | [dckiller51/bodymiscale](https://github.com/dckiller51/bodymiscale) | 小米 Mi Scale 2 / S400 | Home Assistant 集成，由体重 + 阻抗算体成分 |
 | [lswiderski/mi-scale-exporter](https://github.com/lswiderski/mi-scale-exporter) | 小米体成分秤 | 手机端导出并上传到 Garmin Connect |
 | [eclat-shubh/Garmin-Body-Comp-Upload](https://github.com/eclat-shubh/Garmin-Body-Comp-Upload) | Renpho / 任意 CSV | 把体重与体脂上传到 Garmin |
 
-本项目与它们的差别只有两点：**秤的型号**（Keep S2 / LeFu 贴牌）和**不依赖 Home Assistant**。
+本项目与它们的差别只有两点：**秤的型号**（Keep S2 / LeFu 贴牌）和**不依赖 Home Assistant / MCP 宿主**。
+上面这些项目——包括本项目的参照物——都不会在 README 里写自己是怎么得出数据格式的；本项目同样只写设备表现与验证方法。
 ## 免责声明
 
 - 只用于**你自己的设备和账号**。不要用它去读别人的数据。
